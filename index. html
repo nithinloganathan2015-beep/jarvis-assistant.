@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS Personal Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#e9fbff,#a8eaff,#d9f7ff);
+ color:#06466a;min-height:100vh;
+}
+header{
+ padding:18px;text-align:center;
+ background:#dff8ff;border-bottom:1px solid #8bdafa;
+}
+h1{margin:0;letter-spacing:5px}
+#clock{margin-top:8px;font-size:17px}
+.status{color:#008bba;font-weight:bold;margin-top:8px}
+main{max-width:700px;margin:auto;padding:18px}
+.reactor{
+ width:170px;height:170px;margin:22px auto;
+ display:grid;place-items:center;
+ background:linear-gradient(145deg,#8deaff,#fff,#38bde9);
+ clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+ filter:drop-shadow(0 0 15px #00bfff);
+}
+.core{
+ width:90px;height:90px;
+ background:radial-gradient(circle,#fff 5%,#5ce5ff 45%,#0086c4);
+ clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+ box-shadow:0 0 25px #00bfff;
+}
+.panel{
+ background:#ffffffc9;padding:16px;
+ border:1px solid #83d9f5;border-radius:16px;
+ margin:14px 0;box-shadow:0 4px 15px #65c8e544;
+}
+button{
+ border:0;border-radius:10px;padding:12px 16px;
+ background:#078fc4;color:white;font-weight:bold;
+ margin:4px;cursor:pointer;
+}
+input{
+ width:100%;padding:14px;border:1px solid #75cce9;
+ border-radius:10px;font-size:16px;
+}
+#messages{
+ height:220px;overflow:auto;background:#f5fcff;
+ padding:12px;border-radius:10px;
+}
+.message{padding:9px;margin:7px 0;border-radius:9px}
+.user{background:#d7f3ff;text-align:right}
+.jarvis{background:#e7faff}
+.row{display:flex;gap:7px}
+.row input{flex:1;min-width:0}
+small{color:#39758f}
+</style>
+</head>
+<body>
+<header>
+<h1>J.A.R.V.I.S.</h1>
+<div id="clock"></div>
+<div class="status" id="status">SYSTEM STANDBY</div>
+</header>
+
+<main>
+<div class="reactor" id="reactor" ondblclick="activate()">
+<div class="core"></div>
+</div>
+<p style="text-align:center" id="instruction">
+DOUBLE TAP TO ACTIVATE THE SYSTEM
+</p>
+
+<section class="panel">
+<h3>JARVIS ASSISTANT</h3>
+<div id="messages">
+<div class="message jarvis">
+JARVIS: System ready. Double-tap the Arc Reactor to activate.
+</div>
+</div>
+<div class="row" style="margin-top:12px">
+<input id="question" placeholder="Ask JARVIS something...">
+<button onclick="ask()">ASK</button>
+</div>
+<div style="text-align:center;margin-top:10px">
+<button onclick="listen()">🎤 SPEAK</button>
+<button onclick="speakLast()">🔊 SPEAK RESPONSE</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>SYSTEM CONTROL</h3>
+<button onclick="setMode('Online')">ONLINE MODE</button>
+<button onclick="setMode('Offline')">OFFLINE MODE</button>
+<p id="mode">Current mode: Offline</p>
+<small>Online AI and web search require a connected service.</small>
+</section>
+
+<section class="panel">
+<h3>DEVICE STATUS</h3>
+<p id="device">Checking device...</p>
+<p>JARVIS Interface: Loaded</p>
+<p>Voice support: Browser dependent</p>
+</section>
+
+<footer style="text-align:center;padding:20px">
+<small>JARVIS PERSONAL ASSISTANT · VERSION 1</small>
+</footer>
+</main>
+
+<script>
+let active=false;
+let lastResponse="System ready.";
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+ now.toLocaleTimeString("en-IN",{
+ hour:"numeric",minute:"2-digit",second:"2-digit",
+ hour12:true,timeZone:"Asia/Kolkata"
+ })+" IST";
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function activate(){
+ active=true;
+ document.getElementById("status").textContent="JARVIS ONLINE";
+ document.getElementById("instruction").textContent="SYSTEM ACTIVATED";
+ addMessage("JARVIS","Good day, Sir. JARVIS systems are online.");
+}
+
+function addMessage(type,text){
+ const box=document.getElementById("messages");
+ const div=document.createElement("div");
+ div.className="message "+(type==="YOU"?"user":"jarvis");
+ div.textContent=type+": "+text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+function ask(){
+ const input=document.getElementById("question");
+ const q=input.value.trim();
+ if(!q)return;
+ addMessage("YOU",q);
+ input.value="";
+ let answer="This is the basic offline interface. Connect an AI service to enable advanced answers.";
+ if(/hello|hi|hey/i.test(q))answer="Hello, Sir. How may I assist you?";
+ else if(/time/i.test(q))answer="The current time is "+document.getElementById("clock").textContent;
+ else if(/your name/i.test(q))answer="I am JARVIS, your personal assistant.";
+ else if(/who are you/i.test(q))answer="I am JARVIS, a personal assistant interface.";
+ lastResponse=answer;
+ addMessage("JARVIS",answer);
+}
+
+function setMode(mode){
+ document.getElementById("mode").textContent="Selected mode: "+mode;
+ addMessage("JARVIS",mode+" mode selected. Advanced services are not connected yet.");
+}
+
+function speakLast(){
+ if(!("speechSynthesis" in window)){
+ alert("Speech output is not supported by this browser.");return;
+ }
+ const speech=new SpeechSynthesisUtterance(lastResponse);
+ speech.lang="en-IN";
+ window.speechSynthesis.speak(speech);
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice input is not supported by this browser.");return;}
+ const recognition=new SR();
+ recognition.lang="en-IN";
+ recognition.onresult=e=>{
+ document.getElementById("question").value=
+ e.results[0][0].transcript;
+ };
+ recognition.onerror=()=>alert("Voice recognition unavailable.");
+ recognition.start();
+}
+
+document.getElementById("device").textContent=
+ /Android/i.test(navigator.userAgent)?"Android device detected":
+ /Windows/i.test(navigator.userAgent)?"Windows device detected":
+ "Device connected";
+</script>
+</body>
+</html>
